@@ -1840,24 +1840,9 @@ JPC_API void JPC_HeightFieldShapeSettings_default(JPC_HeightFieldShapeSettings* 
 }
 
 JPC_API bool JPC_HeightFieldShapeSettings_Create(const JPC_HeightFieldShapeSettings* self, JPC_Shape** outShape, JPC_String** outError) {
-	*outShape = nullptr;
-	if (outError != nullptr)
-		*outError = nullptr;
-
-	JPH::ShapeSettings::ShapeResult error;
-	if (self->BlockSize < 2 || self->BlockSize > 8)
-		error.SetError("Heightfield block size must be in [2, 8]");
-	else if (self->BitsPerSample < 1 || self->BitsPerSample > JPH::HeightFieldShapeConstants::cMaxBitsPerSample)
-		error.SetError("Heightfield bits per sample must be in [1, 16]");
-	else if (self->SampleCount <= self->BlockSize || uint64_t(self->SampleCount) + self->BlockSize - 1 > UINT32_MAX)
-		error.SetError("Heightfield sample count is too small or overflows block rounding");
-	else if (self->HeightSamples == nullptr || uint64_t(self->SampleCount) * self->SampleCount != self->HeightSamplesLen)
-		error.SetError("Heightfield requires SampleCount squared height samples");
-	if (error.HasError())
-		return HandleShapeResult(error, outShape, outError);
-
 	JPH::HeightFieldShapeSettings settings;
 	to_jph(self, &settings);
+
 	return HandleShapeResult(settings.Create(), outShape, outError);
 }
 
